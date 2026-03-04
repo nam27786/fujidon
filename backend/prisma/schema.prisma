@@ -1,0 +1,61 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Customer {
+  id          String       @id @default(cuid())
+  phone       String       @unique
+  name        String
+  points      Int          @default(0)
+  isVerified  Boolean      @default(false)
+  createdAt   DateTime     @default(now())
+  orders      Order[]
+  redemptions Redemption[]
+}
+
+model Order {
+  id            String    @id @default(cuid())
+  customerId    String?
+  customer      Customer? @relation(fields: [customerId], references: [id])
+  customerName  String
+  customerPhone String
+  items         String    // JSON string
+  total         Int
+  note          String    @default("")
+  address       String?   // JSON string
+  promoCode     String?
+  discount      Int       @default(0)
+  bonusGift     String?
+  shippingFee   Int       @default(0)
+  pointsEarned  Int       @default(0)
+  status        String    @default("pending")
+  createdAt     DateTime  @default(now())
+}
+
+model PromoCode {
+  id          String    @id @default(cuid())
+  code        String    @unique
+  type        String    // fixed | percent | free_item
+  value       Int       @default(0)
+  freeItem    String?
+  minOrder    Int       @default(0)
+  usageLimit  Int       @default(100)
+  usageCount  Int       @default(0)
+  expiresAt   DateTime?
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+}
+
+model Redemption {
+  id          String   @id @default(cuid())
+  customerId  String
+  customer    Customer @relation(fields: [customerId], references: [id])
+  pointsUsed  Int
+  rewardDesc  String
+  createdAt   DateTime @default(now())
+}
